@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Mock Ivanti Request Offering</title>
+<style>
+  .x-boundlist { position: absolute; background: #fff; border: 1px solid #999; list-style: none; margin: 0; padding: 0; }
+  .x-boundlist li { padding: 2px 6px; cursor: pointer; }
+  .hidden { display: none; }
+  .x-form-item { margin: 6px; }
+</style>
+</head>
+<body>
+<!-- Mimics ExtJS markup: generated ext-gen ids that the scanner must NOT rely on. -->
+<div role="tabpanel" aria-label="Request Offering: New Laptop">
+  <div class="x-form-item">
+    <label class="x-form-item-label" for="ext-gen1041">Summary*</label>
+    <input id="ext-gen1041" type="text" aria-required="true">
+  </div>
+  <div class="x-form-item">
+    <label class="x-form-item-label" for="ext-gen1042">Description</label>
+    <textarea id="ext-gen1042"></textarea>
+  </div>
+  <div class="x-form-item">
+    <label class="x-form-item-label" for="ext-gen1043">Category*</label>
+    <select id="ext-gen1043" required onchange="reveal(this.value)">
+      <option></option><option>Hardware</option><option>Software</option>
+    </select>
+  </div>
+  <!-- Revealed only after Category = Hardware (conditional cascade). -->
+  <div class="x-form-item hidden" id="dep">
+    <label class="x-form-item-label" for="ext-gen1044">Laptop Model*</label>
+    <input id="ext-gen1044" role="combobox" aria-haspopup="listbox" aria-required="true" onclick="openList()">
+    <ul class="x-boundlist hidden" id="models" role="listbox">
+      <li role="option"> </li><li role="option">ThinkPad T14</li><li role="option">Latitude 7450</li>
+    </ul>
+  </div>
+  <div class="x-form-item">
+    <label class="x-form-item-label" for="ext-gen1045">Needed By*</label>
+    <input id="ext-gen1045" type="text" placeholder="MM/DD/YYYY" aria-required="true">
+  </div>
+  <div class="x-form-item">
+    <label class="x-form-item-label" for="ext-gen1046">Urgency</label>
+    <select id="ext-gen1046"><option></option><option>High</option><option>Low</option></select>
+  </div>
+  <div class="x-form-item">
+    <label><input id="ext-gen1047" type="checkbox" aria-required="true"> I accept the asset policy *</label>
+  </div>
+  <div class="x-form-item">
+    <label class="x-form-item-label" for="ext-gen1048">Customer*</label>
+    <input id="ext-gen1048" type="text" aria-required="true" value="Jane Requester">
+  </div>
+  <div class="x-form-item">
+    <label class="x-form-item-label" for="ext-gen1049">Internal Notes</label>
+    <input id="ext-gen1049" type="text">
+  </div>
+  <input type="hidden" name="csrf" value="x">
+  <button type="button">Review &amp; Submit</button>
+</div>
+<script>
+  function reveal(v) { document.getElementById('dep').classList.toggle('hidden', v !== 'Hardware'); }
+  function openList() {
+    const ul = document.getElementById('models'); ul.classList.remove('hidden');
+    ul.querySelectorAll('li').forEach(li => li.onclick = () => {
+      document.getElementById('ext-gen1044').value = li.textContent.trim(); ul.classList.add('hidden'); });
+  }
+</script>
+</body>
+</html>

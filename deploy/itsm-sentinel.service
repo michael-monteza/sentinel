@@ -1,0 +1,46 @@
+# Project Sentinel - systemd unit (installed by deploy/install_ubuntu.sh, which fills in
+# @INSTALL_DIR@ and @SERVICE_USER@). RUNNER_MODE in @INSTALL_DIR@/.env selects
+# dashboard (local | server) or polling agent (agent).
+#
+#   sudo systemctl status itsm-sentinel
+#   sudo journalctl -u itsm-sentinel -f
+
+[Unit]
+Description=Project Sentinel - Ivanti Neurons for ITSM automated UAT runner
+Documentation=file://@INSTALL_DIR@/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@SERVICE_USER@
+Group=@SERVICE_USER@
+WorkingDirectory=@INSTALL_DIR@
+EnvironmentFile=@INSTALL_DIR@/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PLAYWRIGHT_BROWSERS_PATH=@INSTALL_DIR@/ms-playwright
+Environment=SENTINEL_APP_DIR=@INSTALL_DIR@
+# Writable home for Chromium/fontconfig caches (everything else is read-only).
+Environment=HOME=@INSTALL_DIR@/artifacts/.home
+ExecStart=@INSTALL_DIR@/deploy/entrypoint.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=90
+KillMode=mixed
+
+# Hardening (Chromium runs headless with Playwright's default --no-sandbox; do NOT add
+# MemoryDenyWriteExecute - the V8 JIT needs it).
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=@INSTALL_DIR@/artifacts @INSTALL_DIR@/config
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

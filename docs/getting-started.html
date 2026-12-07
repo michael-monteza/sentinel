@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Sentinel · Getting Started · Service IT+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sit-orange: #f16a21;
+    --sit-amber: #f79021;
+    --sit-blue: #2d307a;
+    --sit-blue-deep: #1d1f52;
+    --sit-grey: #979897;
+    --sit-ink: #1f2133;
+    --sit-muted: #5b5e73;
+    --sit-line: #e3e5ec;
+    --sit-surface: #f4f5f7;
+    --sit-orange-tint: #fef3ec;
+    --sit-blue-tint: #eceefa;
+    --sit-gradient: linear-gradient(90deg, #f16a21 0%, #f79021 50%, #2d307a 100%);
+    --ok: #1f8a4c; --ok-tint: #e8f6ee;
+    --warn: #a86400; --warn-tint: #fff5e0;
+    --bad: #b42318; --bad-tint: #fdecea;
+    --font-primary: 'Poppins', Arial, sans-serif;
+    --font-mono: Consolas, 'Cascadia Mono', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--font-primary); color: var(--sit-ink); background: var(--sit-surface);
+         font-size: 15px; line-height: 1.65; }
+  header { background: var(--sit-blue-deep); color: #fff; }
+  .bar { height: 4px; background: var(--sit-gradient); }
+  .head { max-width: 1120px; margin: 0 auto; padding: 18px 28px; display: flex; align-items: center;
+          justify-content: space-between; gap: 16px; }
+  .brand { font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+  .brand .plus { color: var(--sit-orange); }
+  .head .tag { font-size: 13px; color: #c9cbe6; }
+  .hero { max-width: 1120px; margin: 0 auto; padding: 40px 28px 34px; }
+  .hero h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.2; font-weight: 700; }
+  .hero h1 span { color: var(--sit-amber); }
+  .hero p { margin: 0; max-width: 760px; color: #dfe1f3; font-size: 16px; }
+  .layout { max-width: 1120px; margin: 0 auto; padding: 28px; display: grid; grid-template-columns: 230px 1fr; gap: 32px; }
+  nav { position: sticky; top: 20px; align-self: start; font-size: 14px; }
+  nav .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--sit-grey); margin: 0 0 8px; }
+  nav a { display: block; padding: 6px 10px; border-left: 3px solid transparent; color: var(--sit-muted); text-decoration: none; }
+  nav a:hover { color: var(--sit-blue); border-left-color: var(--sit-orange); background: #fff; }
+  main section { background: #fff; border: 1px solid var(--sit-line); border-radius: 10px; padding: 26px 30px; margin-bottom: 22px; }
+  h2 { margin: 0 0 12px; font-size: 21px; color: var(--sit-blue); font-weight: 600; }
+  h2 .n { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-right: 10px; border-radius: 50%;
+          background: var(--sit-orange); color: #fff; font-size: 14px; vertical-align: 2px; }
+  h3 { margin: 22px 0 8px; font-size: 16px; color: var(--sit-ink); font-weight: 600; }
+  p { margin: 0 0 12px; }
+  a { color: var(--sit-blue); }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  code { font-family: var(--font-mono); font-size: 13px; background: var(--sit-blue-tint); color: var(--sit-blue-deep);
+         padding: 1px 6px; border-radius: 4px; }
+  pre { position: relative; margin: 8px 0 16px; background: var(--sit-blue-deep); color: #f1f2fb; border-radius: 8px;
+        padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; }
+  pre code { background: none; color: inherit; padding: 0; }
+  pre .c { color: #9ea2d4; }
+  .copy { position: absolute; top: 8px; right: 8px; font-family: var(--font-primary); font-size: 11px; font-weight: 600;
+          border: 0; border-radius: 4px; padding: 3px 9px; cursor: pointer; background: var(--sit-orange); color: #fff; }
+  .copy:hover { background: var(--sit-amber); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0 6px; }
+  .card { border: 1px solid var(--sit-line); border-top: 3px solid var(--sit-orange); border-radius: 8px; padding: 14px 16px; background: #fff; }
+  .card.blue { border-top-color: var(--sit-blue); }
+  .card h4 { margin: 0 0 6px; font-size: 14px; color: var(--sit-blue); }
+  .card p { margin: 0; font-size: 13.5px; color: var(--sit-muted); }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 14px 0 4px; }
+  .flow div { flex: 1 1 130px; background: var(--sit-orange-tint); border: 1px solid #fbd9c2; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .flow b { display: block; color: var(--sit-orange); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  .note { border-left: 4px solid var(--sit-blue); background: var(--sit-blue-tint); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+  .note.warn { border-left-color: var(--warn); background: var(--warn-tint); }
+  .note.bad { border-left-color: var(--bad); background: var(--bad-tint); }
+  .note.ok { border-left-color: var(--ok); background: var(--ok-tint); }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 14px; }
+  th { text-align: left; background: var(--sit-surface); color: var(--sit-blue); font-weight: 600; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--sit-line); vertical-align: top; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 99px; }
+  .pill.ok { background: var(--ok-tint); color: var(--ok); }
+  .pill.warn { background: var(--warn-tint); color: var(--warn); }
+  .pill.bad { background: var(--bad-tint); color: var(--bad); }
+  .pill.info { background: var(--sit-blue-tint); color: var(--sit-blue); }
+  footer { max-width: 1120px; margin: 0 auto; padding: 8px 28px 40px; color: var(--sit-grey); font-size: 13px; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } nav { position: static; } .hero h1 { font-size: 27px; } }
+  @media print { nav, .copy { display: none; } .layout { grid-template-columns: 1fr; } main section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"></div>
+  <div class="head">
+    <div class="brand">Service IT<span class="plus">+</span> &nbsp;·&nbsp; Project Sentinel</div>
+    <div class="tag">Getting Started Guide · v1.0 · December 2026</div>
+  </div>
+  <div class="hero">
+    <h1>Project <span>Sentinel</span>: automated UAT for Ivanti Neurons for ITSM</h1>
+    <p>What Sentinel is, how it works, and how to install it, start it and run your first automated test against an Ivanti HEAT instance.</p>
+  </div>
+</header>
+
+<div class="layout">
+  <nav>
+    <p class="label">Contents</p>
+    <a href="#what">1. What is Project Sentinel?</a>
+    <a href="#how">2. How it works</a>
+    <a href="#safety">3. Safety rules</a>
+    <a href="#prereq">4. Prerequisites</a>
+    <a href="#install">5. First-time setup</a>
+    <a href="#start">6. Start the app</a>
+    <a href="#run">7. Run a test</a>
+    <a href="#results">8. Read the results</a>
+    <a href="#stop">9. Stop the app</a>
+    <a href="#tools">10. Extra tools</a>
+    <a href="#limits">11. Known limits (SIT)</a>
+    <a href="#trouble">12. Troubleshooting</a>
+  </nav>
+
+  <main>
+    <section id="what">
+      <h2><span class="n">1</span>What is Project Sentinel?</h2>
+      <p><strong>Project Sentinel</strong> (<code>itsm-sentinel</code>) is an automated <strong>User Acceptance Testing (UAT)</strong> runner for
+        <strong>Ivanti Neurons for ITSM</strong> (the HEAT platform). It takes the standard UAT script workbook
+        (<em>NSC – ITAM_ITSM Project – Standard UAT Script</em>), works through each test step in a real browser the way a tester would,
+        and fills in the workbook with the result and screenshot proof for every step.</p>
+      <p>A full manual UAT pass means logging an incident, assigning it, putting it on hold, resolving and closing it, adding tasks, linking assets, and so on, then pasting screenshots into Excel by hand. Sentinel does that work repeatably, in minutes, with the same evidence every time.</p>
+      <div class="grid">
+        <div class="card"><h4>Reads your UAT workbook</h4><p>Each sheet (Incident, Service Request, IT Asset…) and each step row becomes an automated action. No test scripts to write.</p></div>
+        <div class="card"><h4>Drives the real Ivanti UI</h4><p>A Playwright-controlled Chromium browser signs in, opens workspaces, fills forms and saves records, just as a tester would.</p></div>
+        <div class="card"><h4>Captures proof</h4><p>A full-page screenshot for every step, plus a detailed page capture for each failed step so the cause can be diagnosed.</p></div>
+        <div class="card blue"><h4>Exports the report</h4><p>Produces the populated <code>.xlsx</code> UAT report with each step's status, tester, time and embedded screenshot thumbnails.</p></div>
+      </div>
+      <h3>Who is it for?</h3>
+      <ul>
+        <li><strong>UAT / QA teams</strong>: run the standard script against SIT or UAT environments without hours of manual clicking.</li>
+        <li><strong>Implementation consultants</strong>: check a configuration change didn't break the core ticket flows.</li>
+        <li><strong>Project managers</strong>: get consistent, evidence-backed test reports for sign-off.</li>
+      </ul>
+    </section>
+
+    <section id="how">
+      <h2><span class="n">2</span>How it works</h2>
+      <div class="flow">
+        <div><b>1 · Upload</b>The UAT workbook (.xlsx) on the dashboard</div>
+        <div><b>2 · Plan</b>Each step's text is matched to an action (create, assign, resolve…)</div>
+        <div><b>3 · Run</b>A fresh browser signs in and performs each step</div>
+        <div><b>4 · Verify</b>Results are confirmed in the UI (saved record number, status after Save)</div>
+        <div><b>5 · Report</b>Screenshots + populated .xlsx report</div>
+      </div>
+      <h3>Main building blocks</h3>
+      <table>
+        <tr><th>Part</th><th>What it does</th></tr>
+        <tr><td>Dashboard</td><td>Single web page at <code>http://localhost:8000/</code>: upload workbooks, choose a profile and sheets, enter credentials, watch steps live, download reports.</td></tr>
+        <tr><td>Backend</td><td>Python 3.12 + FastAPI. Stores templates, profiles and run history in SQLite (<code>artifacts/sentinel.db</code>) and streams step events live.</td></tr>
+        <tr><td>Runners</td><td>Playwright automation for Incident, Service Request, IT Asset and ticket actions. Elements are found by visible text, labels and HEAT's stable field hooks, never by generated ExtJS ids.</td></tr>
+        <tr><td>Dynamic form filler</td><td>Finds the visible fields of any form at run time, applies configured values first (<code>config/sr_overrides.json</code>), then fills the remaining mandatory fields, so new or changed forms don't break the tests.</td></tr>
+        <tr><td>Profiles</td><td>Per-environment settings: Ivanti URL, default role, step time limit, field defaults. Saved from the dashboard or kept in <code>config/profiles/</code>.</td></tr>
+      </table>
+      <h3>Deployment modes</h3>
+      <table>
+        <tr><th>Mode</th><th>Use when</th></tr>
+        <tr><td><code>local</code> <span class="pill ok">default</span></td><td>Dashboard and browser run on the same PC. The normal way to start.</td></tr>
+        <tr><td><code>server</code></td><td>Central dashboard that queues runs for remote agents.</td></tr>
+        <tr><td><code>agent</code></td><td>A worker inside the customer network that collects runs from a server over outbound HTTPS and runs the browser locally.</td></tr>
+      </table>
+    </section>
+
+    <section id="safety">
+      <h2><span class="n">3</span>Safety rules built in</h2>
+      <p>Test environments are often shared with real people's tickets, so Sentinel is deliberately careful:</p>
+      <ul>
+        <li><strong>It changes only records it created.</strong> Every record it makes is marked <code>[AUTO-TEST] Sentinel &lt;run id&gt;</code>. Steps such as Assign, Resolve or Close refuse to touch existing tickets if the run's own record wasn't created.</li>
+        <li><strong>Success is verified, never assumed.</strong> A create step passes only when Ivanti shows the new record number; a status step passes only when the new status is still shown after Save.</li>
+        <li><strong>Credentials are never stored.</strong> Usernames and passwords are typed in the dashboard for each run and kept in memory only. Passwords are blanked out of page captures.</li>
+        <li><strong>A fresh browser for every run</strong> (1920×1080), with a time limit on every step.</li>
+      </ul>
+      <div class="note warn">Ivanti may still send notification emails for test records (for example to the customer contact). Use a test environment, not production.</div>
+    </section>
+
+    <section id="prereq">
+      <h2><span class="n">4</span>Prerequisites</h2>
+      <ul>
+        <li>Windows 10/11 (or Linux) with <strong>Python 3.12</strong></li>
+        <li>Network access to the Ivanti instance (e.g. <code>http://sititsm1.domainlocal.com/HEAT/</code>)</li>
+        <li>An Ivanti account with the role the sheet needs (e.g. Administrator)</li>
+        <li>The project folder, e.g. <code>C:\_Innovation2026\sentinel</code></li>
+        <li>The UAT workbook (.xlsx)</li>
+      </ul>
+      <div class="note">If you are using the prepared Sentinel PC, steps 5.1–5.3 are already done: go straight to <a href="#start">Start the app</a>.</div>
+    </section>
+
+    <section id="install">
+      <h2><span class="n">5</span>First-time setup</h2>
+      <p>Open <strong>PowerShell</strong> and go to the project folder:</p>
+<pre><code>cd C:\_Innovation2026\sentinel</code></pre>
+      <h3>5.1 Create the virtual environment</h3>
+<pre><code>python -m venv .venv</code></pre>
+      <h3>5.2 Install the Python packages</h3>
+<pre><code>.venv\Scripts\pip install -r requirements.txt</code></pre>
+      <h3>5.3 Install the browser Sentinel drives</h3>
+<pre><code>.venv\Scripts\python -m playwright install chromium</code></pre>
+      <h3>5.4 Create the settings file</h3>
+<pre><code>Copy-Item .env.example .env</code></pre>
+      <p>Open <code>.env</code> in a text editor and check these values:</p>
+      <table>
+        <tr><th>Setting</th><th>Recommended</th><th>Meaning</th></tr>
+        <tr><td><code>RUNNER_MODE</code></td><td><code>local</code></td><td>Dashboard and browser on this PC.</td></tr>
+        <tr><td><code>PLAYWRIGHT_HEADLESS</code></td><td><code>true</code></td><td><code>false</code> shows the browser window so you can watch a run.</td></tr>
+        <tr><td><code>STEP_TIMEOUT_SECONDS</code></td><td><code>20</code></td><td>Default time limit per step. Profiles can raise it (SIT profiles use 60).</td></tr>
+        <tr><td><code>IVANTI_USERNAME</code> / <code>IVANTI_PASSWORD</code></td><td>leave empty</td><td>Enter credentials in the dashboard for each run instead.</td></tr>
+      </table>
+      <div class="note bad">Never put passwords or API keys in code, documentation, or files you share. <code>.env</code> must never be committed or sent to anyone.</div>
+    </section>
+
+    <section id="start">
+      <h2><span class="n">6</span>Start the app</h2>
+      <h3>6.1 Open PowerShell in the project folder</h3>
+<pre><code>cd C:\_Innovation2026\sentinel</code></pre>
+      <h3>6.2 Make sure port 8000 is free</h3>
+<pre><code>Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue</code></pre>
+      <p>If this prints a line, an older Sentinel is still running: use it, or stop it first (see <a href="#stop">Stop the app</a>).</p>
+      <h3>6.3 Start the server</h3>
+<pre><code>.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000</code></pre>
+      <p>Wait for the line <code>Uvicorn running on http://127.0.0.1:8000</code>. <strong>Keep this window open</strong>: closing it stops Sentinel.</p>
+      <ul>
+        <li>Use <code>--host 0.0.0.0</code> instead if other PCs on the network should reach the dashboard.</li>
+        <li>Add <code>--reload</code> while developing, so code changes are picked up automatically.</li>
+      </ul>
+      <h3>6.4 Open the dashboard</h3>
+      <p>In your browser go to <a href="http://localhost:8000/">http://localhost:8000/</a>.</p>
+      <div class="note ok">Quick check: <a href="http://localhost:8000/api/runs">http://localhost:8000/api/runs</a> returns the run history (JSON) when the server is up.</div>
+    </section>
+
+    <section id="run">
+      <h2><span class="n">7</span>Run a test</h2>
+      <ol>
+        <li><strong>Workbook:</strong> upload the UAT <code>.xlsx</code> or choose one uploaded earlier.</li>
+        <li><strong>Profile:</strong> choose the environment, e.g. <code>ITSM_SIT_UAT</code> or <code>Incident_only_v2</code> (Ivanti SIT, 60-second step limit). New profiles can be saved from the dashboard.</li>
+        <li><strong>Sheets:</strong> tick the sheets to run, e.g. <em>Incident (Administrator)</em>. Only pick sheets whose role your account actually has.</li>
+        <li><strong>Credentials:</strong> type the Ivanti username and password. They are used for this run only and never saved.</li>
+        <li>Click <strong>Run</strong>. Each step shows <span class="pill info">RUNNING</span> and then
+          <span class="pill ok">PASSED</span>, <span class="pill bad">FAILED</span>, <span class="pill warn">SCHEMA_DRIFT</span> or <span class="pill info">INFO</span>.</li>
+        <li>Use <strong>Stop</strong> to abort a run.</li>
+      </ol>
+      <h3>What the statuses mean</h3>
+      <table>
+        <tr><th>Status</th><th>Meaning</th></tr>
+        <tr><td><span class="pill ok">PASSED</span></td><td>The step was done and confirmed in Ivanti.</td></tr>
+        <tr><td><span class="pill bad">FAILED</span></td><td>The step could not be completed or confirmed; the message says why and a page capture is saved.</td></tr>
+        <tr><td><span class="pill warn">SCHEMA_DRIFT</span></td><td>The step worked, but the form's fields changed since the last run (added, removed or newly required). Worth a look.</td></tr>
+        <tr><td><span class="pill info">INFO</span></td><td>Not automatable here (e.g. Windows-only EPM console steps): manual evidence required.</td></tr>
+      </table>
+    </section>
+
+    <section id="results">
+      <h2><span class="n">8</span>Read the results</h2>
+      <table>
+        <tr><th>What</th><th>Where</th></tr>
+        <tr><td>Step screenshots</td><td>Click the thumbnail on a step in the dashboard, or open <code>artifacts\screenshots\&lt;run id&gt;\</code></td></tr>
+        <tr><td>Page capture (failed steps)</td><td>The <strong>page capture</strong> link under a failed step: a readable map of the page's frames, fields and buttons (<code>_page.txt</code>) plus the cleaned HTML (<code>_page.html.gz</code>)</td></tr>
+        <tr><td>UAT report (.xlsx)</td><td>Download from the run in the dashboard, or <code>artifacts\reports\</code></td></tr>
+        <tr><td>Run history</td><td>Dashboard history list (stored in <code>artifacts\sentinel.db</code>)</td></tr>
+      </table>
+      <div class="note">Records created by Sentinel are named <code>[AUTO-TEST] Sentinel run_YYYYMMDD_HHMMSS_xxxx …</code>, so they are easy to find in Ivanti and delete after testing.</div>
+    </section>
+
+    <section id="stop">
+      <h2><span class="n">9</span>Stop the app</h2>
+      <ul>
+        <li><strong>Stop a run:</strong> click <strong>Stop</strong> in the dashboard.</li>
+        <li><strong>Stop the server:</strong> press <code>Ctrl+C</code> in the PowerShell window running it.</li>
+        <li><strong>Server running in the background (no window)?</strong> Find and stop it:</li>
+      </ul>
+<pre><code>Get-NetTCPConnection -LocalPort 8000 -State Listen | ForEach-Object { Stop-Process -Id $_.OwningProcess }</code></pre>
+    </section>
+
+    <section id="tools">
+      <h2><span class="n">10</span>Extra tools</h2>
+      <h3>Inspection tour (read-only)</h3>
+      <p>Opens a visible browser. You sign in yourself; Sentinel then visits the main screens (Incident form, Customer lookup, Asset link window, Service Request and CI "New") and saves captures. It <strong>never saves anything</strong> in Ivanti and cancels every window it opens.</p>
+<pre><code>.venv\Scripts\python -m app.inspect_tour "http://sititsm1.domainlocal.com/HEAT/" --minutes 15</code></pre>
+      <p>Captures go to <code>artifacts\inspection\&lt;date_time&gt;\</code>.</p>
+      <h3>Automated test suite</h3>
+<pre><code>.venv\Scripts\python -m pytest tests -q</code></pre>
+      <p>Runs about 150 tests against mock Ivanti pages (about 3 minutes). Run it after changing the code.</p>
+      <h3>Remote agent (agent mode)</h3>
+<pre><code>$env:RUNNER_MODE = "agent"; .venv\Scripts\python -m app.agent</code></pre>
+      <p>Needs <code>AGENT_SERVER_URL</code> and <code>AGENT_TOKEN</code> set in <code>.env</code>. See <code>ARCHITECTURE.md</code>.</p>
+    </section>
+
+    <section id="limits">
+      <h2><span class="n">11</span>Known limits on the SIT environment</h2>
+      <table>
+        <tr><th>Area</th><th>Status</th><th>Notes</th></tr>
+        <tr><td>Incident (Administrator): login → create → assign → hold → resolve → close</td><td><span class="pill ok">Working</span></td><td>Confirmed on SIT; Customer, Category, Resolution and Cause Code are filled automatically.</td></tr>
+        <tr><td>Create Task / Link Asset</td><td><span class="pill warn">Being verified</span></td><td>Fixes in place; awaiting a confirming run on SIT.</td></tr>
+        <tr><td>Resolver, ServiceDesk, Analyst, Self-Service sheets</td><td><span class="pill bad">Need accounts</span></td><td>The test account only has the Administrator role. Map these roles in the profile or use accounts that have them.</td></tr>
+        <tr><td>Service Request &amp; IT Asset sheets</td><td><span class="pill warn">Not yet verified</span></td><td>Their "New" screens haven't been captured on SIT yet. Run the inspection tour first.</td></tr>
+        <tr><td>IT Asset – Discovery (EPM)</td><td><span class="pill info">Manual</span></td><td>Needs the Windows EPM console, so it is reported as INFO with manual evidence required.</td></tr>
+      </table>
+    </section>
+
+    <section id="trouble">
+      <h2><span class="n">12</span>Troubleshooting</h2>
+      <table>
+        <tr><th>Symptom</th><th>Fix</th></tr>
+        <tr><td>Dashboard does not open</td><td>Check the server window still shows <code>Uvicorn running…</code>; restart it with step 6.3.</td></tr>
+        <tr><td><code>address already in use</code> / port 8000 busy</td><td>Another Sentinel is running: stop it (section 9) or use <code>--port 8001</code>.</td></tr>
+        <tr><td><code>Executable doesn't exist … chromium</code></td><td>Run step 5.3 again.</td></tr>
+        <tr><td>"step timed out after 20s"</td><td>The Ivanti server is slow. Raise <em>step timeout</em> in the profile's execution settings (SIT uses 60).</td></tr>
+        <tr><td>"Ivanti shows role 'Administrator', not 'Resolver'"</td><td>The account lacks that role. Use an account that has it, or map the role in the profile.</td></tr>
+        <tr><td>"no record created by this run … not changing an existing ticket"</td><td>An earlier create step failed; Sentinel protects other people's tickets. Fix the create step first.</td></tr>
+        <tr><td>A step failed and you need to know why</td><td>Open the failed step's <strong>page capture</strong>: it shows exactly what was on screen and every control Sentinel could see.</td></tr>
+      </table>
+    </section>
+  </main>
+</div>
+
+<footer>Project Sentinel (itsm-sentinel) · Service IT+ · Automated UAT for Ivanti Neurons for ITSM</footer>
+
+<script>
+  document.querySelectorAll('pre').forEach(pre => {
+    const btn = document.createElement('button');
+    btn.className = 'copy'; btn.type = 'button'; btn.textContent = 'Copy';
+    btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(pre.querySelector('code').innerText); btn.textContent = 'Copied'; }
+      catch (e) { btn.textContent = 'Select & copy'; }
+      setTimeout(() => btn.textContent = 'Copy', 1500);
+    });
+    pre.appendChild(btn);
+  });
+</script>
+</body>
+</html>

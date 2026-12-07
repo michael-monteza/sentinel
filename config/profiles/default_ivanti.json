@@ -1,0 +1,84 @@
+{
+  "profile_id": "default_ivanti",
+  "display_name": "NSC - Ivanti Neurons for ITSM (HEAT)",
+  "platform": "ivanti_neurons_itsm",
+  "base_url": "http://nscitamitsmapp.nsc.gov.ph/HEAT/Default.aspx",
+  "uat_template": "artifacts/templates/NSC - ITAM_ITSM Project - Standard UAT Script v1.0.xlsx",
+  "roles": {
+    "self_service": "Self Service",
+    "service_desk": "Service Desk Analyst",
+    "resolver": "Resolver",
+    "resolver_institution": "Resolver (institution)"
+  },
+  "sheet_runners": {
+    "Incident (Self-Service)": {
+      "runner": "incident",
+      "role": "self_service"
+    },
+    "Incident (NSCServiceDesk)": {
+      "runner": "incident",
+      "role": "service_desk"
+    },
+    "Incident (ServiceDesk)": {
+      "runner": "incident",
+      "role": "service_desk"
+    },
+    "Service Request (NSCServiceDesk": {
+      "runner": "service_request",
+      "role": "service_desk"
+    },
+    " Service Request (ResolverTechn": {
+      "runner": "service_request",
+      "role": "resolver_institution"
+    },
+    "Service Request (Self-Service)": {
+      "runner": "service_request",
+      "role": "self_service"
+    },
+    "IT Asset Management": {
+      "runner": "itam",
+      "role": "service_desk"
+    },
+    "IT Asset - Discovery": {
+      "runner": "epm_discovery",
+      "role": null,
+      "platform": "windows_only"
+    }
+  },
+  "excel": {
+    "header_aliases": {},
+    "summary_aliases": {
+      "ITAM": "IT Asset Management",
+      "EPM": "IT Asset - Discovery"
+    },
+    "skip_sheet_keywords": [
+      "summary",
+      "rollup",
+      "dashboard",
+      "overview",
+      "cover",
+      "instruction",
+      "evidence",
+      "changelog"
+    ]
+  },
+  "execution": {
+    "step_timeout_seconds": 20,
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "auto_cleanup": true,
+    "record_prefix": "[AUTO-TEST]",
+    "cleanup_targets": [
+      {
+        "collection": "Incidents",
+        "marker_field": "Subject"
+      },
+      {
+        "collection": "ServiceReqs",
+        "marker_field": "Subject"
+      }
+    ]
+  }
+}

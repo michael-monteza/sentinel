@@ -1,0 +1,28 @@
+{
+  "_comment": "Overrides applied by the dynamic Service Request form filler BEFORE auto-generated values. Keys under 'offerings' match the Request Offering name (case-insensitive); keys under 'fields' match the visible field label. 'default' applies to every offering.",
+  "default": {
+    "fields": {
+      "Summary": "[AUTO-TEST] Sentinel automated UAT request",
+      "Description": "[AUTO-TEST] Created by Project Sentinel automated UAT runner. Safe to delete.",
+      "Urgency": "Low",
+      "Impact": "Low"
+    }
+  },
+  "offerings": {
+    "Request for New User Account": {
+      "fields": {
+        "First Name": "Sentinel",
+        "Last Name": "AutoTest",
+        "Justification": "[AUTO-TEST] UAT validation"
+      }
+    }
+  },
+  "generators": {
+    "_comment": "Values for mandatory fields without an override. Combos pick the first non-empty option; checkboxes/radios pick the first option. '{label}' is replaced by the field label. date: today | tomorrow | +N days.",
+    "text": "[AUTO-TEST] Automated UAT Input",
+    "textarea": "[AUTO-TEST] Automated UAT Input",
+    "number": "1",
+    "date": "tomorrow"
+  },
+  "skip_fields": ["Attachment", "Attachments"]
+}

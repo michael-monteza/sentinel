@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Sentinel · Service IT+ · Ivanti UAT Runner</title>
+<!-- Service IT+ brand typeface (Poppins); offline/air-gapped installs fall back to Arial per the brand standard. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<!-- Offline/air-gapped: a bundled copy at /vendor/tailwind.js is used first; the CDN is the fallback. -->
+<script src="/vendor/tailwind.js"></script>
+<script>window.tailwind || document.write('<script src="https://cdn.tailwindcss.com/3.4.17"><\/script>');</script>
+<script>
+  /* Service IT+ Brand Guidelines (2024): every Tailwind palette the dashboard uses is mapped onto the
+     brand tokens below, so existing utility classes render on-brand. Neutral ramps are tinted toward
+     Astronaut blue; interactive accents use Light Orange. Pass/fail/drift keep green/red/amber
+     because they carry status meaning (darkened shades keep text at WCAG AA contrast). */
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ["Poppins", "Arial", "sans-serif"] },
+    colors: {
+      sit: { orange: "var(--sit-orange)", blue: "var(--sit-blue)", grey: "var(--sit-grey)",
+             "orange-tint": "var(--sit-orange-tint)", "blue-tint": "var(--sit-blue-tint)",
+             "grey-tint": "var(--sit-grey-tint)", border: "var(--sit-border)",
+             lavender: "var(--sit-gradient-lavender)", amber: "var(--sit-gradient-amber)" },
+      slate: { 50: "#f4f5f7", 100: "#eceef2", 200: "#e1e3e8", 300: "#cdd0d8", 400: "#7c7d7c",
+               500: "#686a73", 600: "#555869", 700: "#3f4277", 800: "#2b2e5c", 900: "#2d307a", 950: "#1d1f52" },
+      sky:   { 50: "#fef3ec", 100: "#fde4d4", 200: "#fbc9a9", 400: "#f79021", 500: "#f47d21",
+               600: "#f16a21", 700: "#b94d12" },
+    } } } };
+</script>
+<style>
+  :root {
+    /* Primary Brand Colors */
+    --sit-orange: #f16a21;       /* Light Orange: RGB 241, 106, 33 | CMYK 0, 56, 86, 5   */
+    --sit-blue: #2d307a;         /* Astronaut:    RGB 45, 48, 122  | CMYK 63, 61, 0, 52 */
+    --sit-grey: #979897;         /* Grey:         RGB 151, 152, 151| CMYK 1, 0, 1, 40   */
+
+    /* Tints & Neutral UI Surfaces */
+    --sit-orange-tint: rgba(241, 106, 33, 0.10);
+    --sit-blue-tint: rgba(45, 48, 122, 0.06);
+    --sit-grey-tint: #f4f5f7;
+    --sit-border: #e1e3e8;
+    --sit-white: #ffffff;
+
+    /* Official SIT+ Gradient */
+    --sit-gradient-lavender: #b9b6dd; /* RGB 185, 182, 221 */
+    --sit-gradient-amber: #f79021;    /* RGB 247, 144, 33  */
+    --sit-gradient: linear-gradient(135deg, #b9b6dd 0%, #2d307a 42%, #f16a21 78%, #f79021 100%);
+
+    /* Typography */
+    --font-primary: 'Poppins', Arial, sans-serif;
+    --font-secondary: Arial, sans-serif;
+  }
+  body { font-family: var(--font-primary); background: var(--sit-grey-tint); }
+  .sit-gradient-bar { height: 4px; background: var(--sit-gradient); }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; border-radius:9999px; padding:.125rem .55rem;
+           font-size:.7rem; font-weight:600; letter-spacing:.02em; white-space:nowrap; }
+  .b-RUNNING { background:var(--sit-orange-tint); color:#b94d12; } .b-PASSED { background:#dcfce7; color:#15803d; }
+  .b-FAILED { background:#fee2e2; color:#b91c1c; } .b-SCHEMA_DRIFT { background:#fef3c7; color:#b45309; }
+  .b-INFO { background:var(--sit-blue-tint); color:var(--sit-blue); }
+  .b-STOPPED { background:var(--sit-grey-tint); color:#686a73; border:1px dashed var(--sit-grey); }
+  .b-RUNNING::before { content:""; width:.45rem; height:.45rem; border-radius:9999px; background:var(--sit-orange);
+           animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+  .pill[aria-pressed="true"] { background:var(--sit-blue); color:var(--sit-white); border-color:var(--sit-blue); }
+  #dropzone.drag { border-color:var(--sit-orange); background:var(--sit-orange-tint); }
+  #logwrap::-webkit-scrollbar { width:8px; } #logwrap::-webkit-scrollbar-thumb { background:var(--sit-grey); border-radius:4px; }
+  .field { width:100%; border:1px solid var(--sit-border); border-radius:.5rem; padding:.45rem .65rem; font-size:.875rem;
+           background:var(--sit-white); }
+  .field:focus { outline:2px solid var(--sit-orange-tint); outline-offset:0; border-color:var(--sit-orange);
+                 box-shadow:0 0 0 3px var(--sit-orange-tint); }
+  .lbl { display:block; font-size:.72rem; font-weight:600; color:var(--sit-blue); margin-bottom:.25rem;
+         text-transform:uppercase; letter-spacing:.04em; }
+</style>
+</head>
+<body class="h-full bg-slate-100 text-slate-800 antialiased">
+<header class="bg-slate-900 text-white">
+  <div class="max-w-[1600px] mx-auto px-5 py-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div class="flex items-center gap-2">
+      <svg class="w-7 h-7 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <div>
+        <h1 class="text-base font-semibold leading-tight">Project Sentinel</h1>
+        <p class="text-[11px] text-slate-300 leading-tight">Ivanti Neurons for ITSM · automated UAT runner</p>
+      </div>
+      <span class="hidden sm:inline-block h-8 w-px bg-white/20 mx-1" aria-hidden="true"></span>
+      <span class="hidden sm:inline text-sm font-semibold tracking-tight text-white">Service&nbsp;IT<span class="text-sit-orange">+</span></span>
+    </div>
+    <nav class="flex gap-1 text-xs font-semibold" aria-label="Pages">
+      <a href="/" aria-current="page" class="rounded-md px-3 py-1.5 bg-white/10 text-white">Dashboard</a>
+      <a href="/history" class="rounded-md px-3 py-1.5 text-slate-300 hover:text-white hover:bg-white/10">Run history</a>
+    </nav>
+    <span id="modeBadge" class="ml-2 text-[11px] font-semibold rounded-full px-2 py-0.5 bg-slate-700 text-slate-200">…</span>
+    <div class="ml-auto flex flex-wrap items-center gap-3 text-xs">
+      <label for="history" class="text-slate-200">Run history</label>
+      <select id="history" class="bg-slate-800 border border-slate-700 rounded-md px-2 py-1.5 text-slate-100 max-w-[420px]"></select>
+      <a id="downloadBtn" aria-disabled="true"
+         class="pointer-events-none opacity-40 inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-sit-orange hover:bg-sit-amber text-white font-semibold px-3 py-1.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>
+        Download UAT Report (.xlsx)
+      </a>
+    </div>
+  </div>
+</header>
+<div class="sit-gradient-bar" aria-hidden="true"></div>
+
+<main class="max-w-[1600px] mx-auto p-5 grid grid-cols-1 xl:grid-cols-[400px_1fr] gap-5">
+  <!-- ============================== left: configuration -->
+  <div class="space-y-5">
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3" aria-labelledby="h-target">
+      <h2 id="h-target" class="text-sm font-semibold text-slate-900">1 · Target &amp; profile</h2>
+      <div>
+        <label class="lbl" for="profileSel">Client profile</label>
+        <div class="flex gap-2">
+          <select id="profileSel" class="field"><option value="">— ad-hoc (no profile) —</option></select>
+        </div>
+      </div>
+      <div>
+        <label class="lbl" for="targetUrl">Target Ivanti URL</label>
+        <input id="targetUrl" class="field font-mono text-[13px]" placeholder="https://itsm.example.com/HEAT/Default.aspx" autocomplete="url">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="lbl" for="username">Username</label>
+          <input id="username" class="field" autocomplete="off" spellcheck="false"></div>
+        <div><label class="lbl" for="password">Password</label>
+          <input id="password" type="password" class="field" autocomplete="new-password"></div>
+        <div><label class="lbl" for="role">Default role</label>
+          <input id="role" class="field" list="roleList" placeholder="e.g. Service Desk Analyst">
+          <datalist id="roleList"></datalist></div>
+        <div><label class="lbl" for="apiKey">API key <span class="normal-case font-normal text-slate-400">(optional)</span></label>
+          <input id="apiKey" type="password" class="field" autocomplete="new-password" placeholder="UI-only if blank"></div>
+      </div>
+      <p id="credHint" class="text-[11px] text-slate-500">Credentials stay in this page's memory and are sent only with the run request — never saved to disk or profiles.</p>
+      <details class="text-sm">
+        <summary class="cursor-pointer text-xs font-semibold text-slate-600">Advanced &amp; save profile</summary>
+        <div class="mt-3 space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="lbl" for="authMode">REST auth</label>
+              <select id="authMode" class="field"><option value="">auto</option><option value="api_key">api_key</option>
+                <option value="session">session</option><option value="none">none (UI only)</option></select></div>
+            <div><label class="lbl" for="tenant">Tenant</label><input id="tenant" class="field" placeholder="defaults to host"></div>
+          </div>
+          <label class="flex items-center gap-2 text-xs"><input id="headless" type="checkbox" checked class="rounded"> Headless browser</label>
+          <div class="flex gap-2 items-end">
+            <div class="flex-1"><label class="lbl" for="profileName">Save as profile id</label>
+              <input id="profileName" class="field" placeholder="acme_uat"></div>
+            <button id="saveProfileBtn" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold hover:bg-slate-50">Save profile</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-3" aria-labelledby="h-wb">
+      <h2 id="h-wb" class="text-sm font-semibold text-slate-900">2 · UAT workbook</h2>
+      <label id="dropzone" for="fileInput"
+             class="flex flex-col items-center justify-center gap-1 border-2 border-dashed border-slate-300 rounded-lg py-5 cursor-pointer text-center transition">
+        <svg class="w-6 h-6 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 20h16"/></svg>
+        <span class="text-sm font-medium">Drop a UAT <code>.xlsx</code> here or click to browse</span>
+        <span id="uploadStatus" class="text-[11px] text-slate-500">Any workbook — columns are detected automatically</span>
+        <input id="fileInput" type="file" accept=".xlsx" class="sr-only">
+      </label>
+      <div><label class="lbl" for="templateSel">Workbook</label>
+        <select id="templateSel" class="field"><option value="">— choose a workbook —</option></select></div>
+      <div class="flex items-center justify-between">
+        <span class="lbl !mb-0">Test sheets <span id="sheetTotal" class="normal-case font-normal text-slate-400"></span></span>
+        <span class="text-[11px] space-x-2"><button id="selAll" class="text-sky-700 hover:underline">All</button>
+          <button id="selNone" class="text-sky-700 hover:underline">None</button></span>
+      </div>
+      <div id="sheetList" class="space-y-1 max-h-72 overflow-auto pr-1 text-sm">
+        <p class="text-xs text-slate-400">Choose or upload a workbook to list its executable sheets.</p></div>
+    </section>
+  </div>
+
+  <!-- ============================== right: run + telemetry -->
+  <div class="space-y-5 min-w-0">
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4" aria-labelledby="h-run">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 id="h-run" class="text-sm font-semibold text-slate-900 mr-2">3 · Run</h2>
+        <label class="inline-flex items-center gap-2 text-sm cursor-pointer select-none">
+          <input id="autoCleanup" type="checkbox" class="peer sr-only">
+          <span class="w-9 h-5 rounded-full bg-slate-300 peer-checked:bg-sky-600 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition peer-checked:after:translate-x-4"></span>
+          Auto-Cleanup <code class="text-xs">[AUTO-TEST]</code> Records
+        </label>
+        <div class="ml-auto flex gap-2">
+          <button id="startBtn" class="inline-flex items-center gap-2 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-white font-semibold text-sm px-4 py-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Start Test Run</button>
+          <button id="abortBtn" disabled class="inline-flex items-center gap-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-semibold text-sm px-4 py-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>Abort Run</button>
+        </div>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+        <span>Run <code id="runId" class="text-slate-800">—</code></span>
+        <span>Status <span id="runStatus" class="font-semibold text-slate-800">—</span></span>
+        <span class="truncate max-w-[480px]">Target <span id="runTarget" class="font-mono text-slate-800">—</span></span>
+        <span id="wsState" class="ml-auto"></span>
+      </div>
+      <div class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-3" aria-live="polite">
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3"><p class="text-[11px] font-semibold uppercase text-emerald-700">Passed</p><p id="kPassed" class="text-2xl font-bold text-emerald-700">0</p></div>
+        <div class="rounded-lg border border-rose-200 bg-rose-50 p-3"><p class="text-[11px] font-semibold uppercase text-rose-700">Failed</p><p id="kFailed" class="text-2xl font-bold text-rose-700">0</p></div>
+        <div class="rounded-lg border border-slate-200 bg-slate-50 p-3"><p id="kPendingLbl" class="text-[11px] font-semibold uppercase text-slate-600">Pending</p><p id="kPending" class="text-2xl font-bold text-slate-700">0</p><p id="kInfo" class="text-[11px] text-slate-500"></p></div>
+        <div class="rounded-lg border border-sky-200 bg-sky-50 p-3"><p class="text-[11px] font-semibold uppercase text-sky-700">Pass %</p><p id="kRate" class="text-2xl font-bold text-sky-700">—</p>
+          <div class="h-1.5 mt-1 rounded bg-sky-100"><div id="kBar" class="h-1.5 rounded bg-sky-600" style="width:0%"></div></div></div>
+        <div class="rounded-lg border border-amber-200 bg-amber-50 p-3"><p class="text-[11px] font-semibold uppercase text-amber-700">Schema drift alerts</p><p id="kDrift" class="text-2xl font-bold text-amber-700">0</p></div>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col" aria-labelledby="h-log">
+      <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-slate-200">
+        <h2 id="h-log" class="text-sm font-semibold text-slate-900 mr-2">4 · Live execution log</h2>
+        <div role="group" aria-label="Filter by status" class="flex gap-1.5 text-xs">
+          <button class="pill border border-slate-300 rounded-full px-3 py-1" data-filter="all" aria-pressed="true">All <span data-count="all"></span></button>
+          <button class="pill border border-slate-300 rounded-full px-3 py-1" data-filter="FAILED" aria-pressed="false">Failed <span data-count="FAILED"></span></button>
+          <button class="pill border border-slate-300 rounded-full px-3 py-1" data-filter="SCHEMA_DRIFT" aria-pressed="false">Schema Drift <span data-count="SCHEMA_DRIFT"></span></button>
+        </div>
+        <label class="ml-auto text-xs inline-flex items-center gap-1.5"><input id="autoScroll" type="checkbox" checked class="rounded"> Auto-scroll</label>
+      </div>
+      <div id="logwrap" class="overflow-auto h-[56vh] min-h-[320px]">
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500 shadow-[0_1px_0_#e2e8f0]">
+            <tr><th class="text-left px-3 py-2 w-20">Time</th><th class="text-left px-3 py-2">Sheet</th>
+              <th class="text-right px-2 py-2 w-12">Step</th><th class="text-left px-3 py-2">Process step / message</th>
+              <th class="text-left px-3 py-2 w-28">Status</th><th class="text-right px-3 py-2 w-20">ms</th>
+              <th class="text-center px-3 py-2 w-24">Proof</th></tr>
+          </thead>
+          <tbody id="logBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+        <p id="logEmpty" class="text-center text-sm text-slate-400 py-16">No run selected. Start a run or pick one from the history.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- lightbox -->
+<div id="lightbox" class="fixed inset-0 z-50 hidden bg-slate-950/85 p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="mx-auto h-full max-w-[1400px] flex flex-col bg-white rounded-xl overflow-hidden">
+    <div class="flex items-center gap-3 px-4 py-2 border-b border-slate-200">
+      <h3 id="lbTitle" class="text-sm font-semibold truncate"></h3>
+      <a id="lbOpen" target="_blank" rel="noopener" class="ml-auto text-xs text-sky-700 hover:underline">Open full size ↗</a>
+      <button id="lbClose" class="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100" aria-label="Close">✕</button>
+    </div>
+    <div class="flex-1 overflow-auto bg-slate-100"><img id="lbImg" alt="" class="mx-auto max-w-full"></div>
+  </div>
+</div>
+<div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-md rounded-lg px-4 py-3 text-sm shadow-lg" role="status"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const S = { mode: "local", profiles: [], profile: null, templates: [], template: null,
+            run: null, ws: null, wsRetry: null, seen: new Set(), entries: [], byStep: new Map(),
+            filter: "all" };
+const FINAL = new Set(["COMPLETED", "FAILED", "ABORTED"]);
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+function toast(msg, kind = "error") {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "fixed bottom-4 right-4 z-50 max-w-md rounded-lg px-4 py-3 text-sm shadow-lg " +
+    (kind === "error" ? "bg-rose-600 text-white" : "bg-slate-900 text-white");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 6000);
+}
+async function api(path, opts = {}) {
+  const init = { ...opts, headers: { ...(opts.headers || {}) } };
+  if (opts.json !== undefined) { init.body = JSON.stringify(opts.json); init.headers["Content-Type"] = "application/json"; delete init.json; }
+  const r = await fetch(path, init);
+  if (r.status === 204) return null;
+  const body = r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) {
+    const d = body && body.detail !== undefined ? body.detail : body;
+    throw new Error(typeof d === "string" ? d : (d && d.message) || JSON.stringify(d));
+  }
+  return body;
+}
+const safeShot = (u) => (typeof u === "string" && u.startsWith("/artifacts/screenshots/")) ? u : null;
+const hostOf = (u) => { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).host; } catch { return u || ""; } };
+const timeOf = (ts) => { if (!ts) return ""; const d = new Date(ts); return isNaN(d) ? ts : d.toLocaleTimeString([], { hour12: false }); };
+
+/* ------------------------------------------------------------ profiles */
+async function loadProfiles(select) {
+  S.profiles = await api("/api/profiles");
+  const sel = $("profileSel");
+  sel.replaceChildren(el("option", "", "— ad-hoc (no profile) —"));
+  sel.firstChild.value = "";
+  for (const p of S.profiles) {
+    const o = el("option", "", `${p.display_name || p.profile_id}${p.source === "saved" ? " (saved)" : ""}`);
+    o.value = p.profile_id; sel.append(o);
+  }
+  if (select !== undefined) sel.value = select;
+}
+function applyProfile(id) {
+  S.profile = S.profiles.find((p) => p.profile_id === id) || null;
+  const p = S.profile;
+  $("roleList").replaceChildren(...Object.values(p?.roles || {}).filter(Boolean).map((r) => { const o = el("option"); o.value = r; return o; }));
+  if (!p) return;
+  if (p.base_url) $("targetUrl").value = p.base_url;
+  if (p.default_role) $("role").value = p.default_role;
+  if (p.auth_mode) $("authMode").value = p.auth_mode;
+  if (p.tenant) $("tenant").value = p.tenant;
+  $("autoCleanup").checked = !!p.execution?.auto_cleanup;
+  $("profileName").value = p.profile_id;
+  const tplName = (p.uat_template || "").split(/[\\/]/).pop();
+  const preset = S.templates.find((t) => t.preset && t.filename === tplName);
+  if (preset) { $("templateSel").value = preset.id; selectTemplate(preset.id); }
+}
+async function saveProfile() {
+  const id = $("profileName").value.trim();
+  if (!id) return toast("Enter a profile id to save.");
+  const base = { ...(S.profile || {}) }; delete base.source;
+  const body = { ...base, profile_id: id, display_name: base.profile_id === id ? base.display_name || id : id,
+    base_url: $("targetUrl").value.trim(), default_role: $("role").value.trim(),
+    auth_mode: $("authMode").value || undefined, tenant: $("tenant").value.trim() || undefined,
+    execution: { ...(base.execution || {}), auto_cleanup: $("autoCleanup").checked } };
+  try {
+    const r = await api("/api/profiles", { method: "POST", json: body });
+    await loadProfiles(id); applyProfile(id);
+    toast(`Profile "${id}" saved${r.removed_secret_fields.length ? " (secret fields removed)" : ""}.`, "ok");
+  } catch (e) { toast(`Save failed: ${e.message}`); }
+}
+
+/* ------------------------------------------------------------ templates */
+async function loadTemplates(select) {
+  S.templates = await api("/api/templates");
+  const sel = $("templateSel");
+  sel.replaceChildren(el("option", "", "— choose a workbook —"));
+  sel.firstChild.value = "";
+  for (const t of S.templates) {
+    const o = el("option", "", `${t.preset ? "★ " : ""}${t.filename} · ${t.total_steps} steps`);
+    o.value = t.id; sel.append(o);
+  }
+  if (select) sel.value = select;
+}
+async function selectTemplate(id) {
+  S.template = id ? await api(`/api/templates/${encodeURIComponent(id)}`) : null;
+  renderSheets();
+}
+function renderSheets() {
+  const list = $("sheetList");
+  list.replaceChildren();
+  if (!S.template) { list.append(el("p", "text-xs text-slate-400", "Choose or upload a workbook to list its executable sheets.")); $("sheetTotal").textContent = ""; return; }
+  S.template.sheets.forEach((s, i) => {
+    const row = el("label", "flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-slate-50 cursor-pointer");
+    const cb = el("input", "rounded sheet-cb"); cb.type = "checkbox"; cb.checked = true; cb.dataset.idx = i;
+    cb.addEventListener("change", updateSheetTotal);
+    const name = el("span", "flex-1 truncate", s.name); name.title = JSON.stringify(s.name);
+    row.append(cb, name, el("span", "text-[11px] rounded bg-slate-100 text-slate-600 px-1.5 py-0.5", `${s.steps} steps`));
+    list.append(row);
+  });
+  updateSheetTotal();
+}
+const selectedSheets = () => [...document.querySelectorAll(".sheet-cb")].filter((c) => c.checked).map((c) => S.template.sheets[+c.dataset.idx]);
+function updateSheetTotal() {
+  const sel = selectedSheets();
+  $("sheetTotal").textContent = S.template ? `· ${sel.length}/${S.template.sheets.length} selected, ${sel.reduce((a, s) => a + s.steps, 0)} steps` : "";
+}
+async function uploadFile(file) {
+  if (!file) return;
+  if (!/\.xlsx$/i.test(file.name)) return toast("Only .xlsx workbooks are supported.");
+  const fd = new FormData(); fd.append("file", file);
+  $("uploadStatus").textContent = `Uploading ${file.name}…`;
+  try {
+    const q = S.profile ? `?profile_id=${encodeURIComponent(S.profile.profile_id)}` : "";
+    const r = await api(`/api/templates/upload${q}`, { method: "POST", body: fd });
+    await loadTemplates(r.template_id);
+    await selectTemplate(r.template_id);
+    $("uploadStatus").textContent = `${r.filename}: ${r.sheets.length} sheets, ${r.total_steps} steps detected`;
+  } catch (e) { $("uploadStatus").textContent = "Upload failed"; toast(`Upload failed: ${e.message}`); }
+}
+
+/* ------------------------------------------------------------ runs */
+async function startRun() {
+  if (!S.template) return toast("Choose or upload a UAT workbook first.");
+  const sheets = selectedSheets();
+  if (!sheets.length) return toast("Select at least one test sheet.");
+  const target = $("targetUrl").value.trim();
+  if (!target) return toast("Enter the target Ivanti URL.");
+  const cred = { username: $("username").value.trim(), password: $("password").value, role: $("role").value.trim(),
+                 tenant: $("tenant").value.trim(), api_key: $("apiKey").value };
+  if ($("authMode").value) cred.auth_mode = $("authMode").value;
+  if (S.mode === "local" && (!cred.username || !cred.password)) return toast("Username and password are required.");
+  $("startBtn").disabled = true;
+  try {
+    const r = await api("/api/runs/start", { method: "POST", json: {
+      target_url: target, template_id: S.template.id, profile_id: S.profile?.profile_id || null,
+      sheets: sheets.map((s) => s.name), credentials: cred, auto_cleanup: $("autoCleanup").checked,
+      headless: $("headless").checked } });
+    await loadHistory(r.run_id);
+    attachRun(r.run_id);
+  } catch (e) { toast(`Could not start: ${e.message}`); }
+  finally { $("startBtn").disabled = false; }
+}
+async function abortRun() {
+  if (!S.run) return;
+  $("abortBtn").disabled = true;
+  try { await api(`/api/runs/${S.run.id}/stop`, { method: "POST" }); await refreshRun(); }
+  catch (e) { toast(`Abort failed: ${e.message}`); }
+}
+async function loadHistory(select) {
+  const runs = await api("/api/runs?limit=100");
+  const sel = $("history");
+  sel.replaceChildren(el("option", "", runs.length ? "— select a run —" : "— no runs yet —"));
+  sel.firstChild.value = "";
+  for (const r of runs) {
+    const o = el("option", "", `${r.id} · ${r.status} · ${hostOf(r.target_url)}`);
+    o.value = r.id; sel.append(o);
+  }
+  sel.value = select || S.run?.id || "";
+}
+async function refreshRun() {
+  if (!S.run) return;
+  const r = await api(`/api/runs/${S.run.id}`);
+  S.run = r;
+  $("runStatus").textContent = r.status + (r.error ? ` — ${r.error}` : "");
+  $("abortBtn").disabled = FINAL.has(r.status);
+  const dl = $("downloadBtn");
+  const ready = !!r.report_ready;
+  dl.classList.toggle("opacity-40", !ready); dl.classList.toggle("pointer-events-none", !ready);
+  dl.setAttribute("aria-disabled", String(!ready));
+  if (ready) dl.href = `/api/runs/${r.id}/export`; else dl.removeAttribute("href");
+  renderKpis();
+}
+async function attachRun(id) {
+  if (S.ws) { S.ws.onclose = null; S.ws.close(); S.ws = null; }
+  clearTimeout(S.wsRetry);
+  Object.assign(S, { seen: new Set(), entries: [], byStep: new Map() });
+  $("logBody").replaceChildren();
+  if (!id) { S.run = null; $("runId").textContent = $("runStatus").textContent = $("runTarget").textContent = "—"; updateEmpty(); renderKpis(); return; }
+  S.run = { id };
+  updateEmpty();
+  $("runId").textContent = id;
+  try { await refreshRun(); } catch (e) { return toast(`Run not found: ${e.message}`); }
+  $("runTarget").textContent = S.run.target_url;
+  connectWs(id);
+}
+function connectWs(id) {
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/logs/${encodeURIComponent(id)}`);
+  S.ws = ws;
+  $("wsState").textContent = "● connecting"; $("wsState").className = "ml-auto text-amber-600";
+  ws.onopen = () => { $("wsState").textContent = "● live"; $("wsState").className = "ml-auto text-emerald-600"; };
+  ws.onmessage = (m) => { try { addEvent(JSON.parse(m.data)); } catch (e) { console.error(e); } };
+  ws.onclose = async () => {
+    if (S.ws !== ws) return;
+    $("wsState").textContent = "○ closed"; $("wsState").className = "ml-auto text-slate-400";
+    await refreshRun().catch(() => {});
+    loadHistory().catch(() => {});
+    if (S.run && !FINAL.has(S.run.status)) S.wsRetry = setTimeout(() => S.run?.id === id && connectWs(id), 2000);
+  };
+}
+
+/* ------------------------------------------------------------ events, log table, KPIs */
+function addEvent(e) {
+  if (e.seq != null) { if (S.seen.has(e.seq)) return; S.seen.add(e.seq); }
+  const isStep = e.sheet != null && e.step_no != null;
+  const key = isStep ? `${e.sheet}\u0000${e.step_no}` : null;
+  if (isStep && e.status !== "SCHEMA_DRIFT") {
+    const prev = S.byStep.get(key);
+    if (prev && prev.status === "RUNNING") { Object.assign(prev, e); updateRow(prev); renderKpis(); return; }
+  }
+  const entry = { ...e, key };
+  S.entries.push(entry);
+  if (isStep && e.status !== "SCHEMA_DRIFT") S.byStep.set(key, entry);
+  if (e.final) {
+    for (const x of S.byStep.values()) if (x.status === "RUNNING") { x.status = "STOPPED"; x.message = "Step did not finish — the run ended"; updateRow(x); }
+    refreshRun().catch(() => {});
+  }
+  if (matches(entry)) { $("logBody").append(rowFor(entry)); scrollLog(); }
+  updateEmpty();
+  renderKpis();
+}
+const matches = (x) => S.filter === "all" || x.status === S.filter;
+function rowFor(x) {
+  const tr = el("tr", "hover:bg-slate-50 align-top");
+  x.row = tr; fillRow(x); return tr;
+}
+function updateRow(x) { if (x.row) fillRow(x); if (x.row && !matches(x)) x.row.remove(); else if (!x.row && matches(x)) renderLog(); }
+function fillRow(x) {
+  const tr = x.row; tr.replaceChildren();
+  if (x.status === "FAILED") tr.className = "bg-rose-50/60 hover:bg-rose-50 align-top";
+  else if (x.status === "SCHEMA_DRIFT") tr.className = "bg-amber-50/70 hover:bg-amber-50 align-top";
+  else tr.className = "hover:bg-slate-50 align-top";
+  tr.append(el("td", "px-3 py-2 font-mono text-xs text-slate-500 whitespace-nowrap", timeOf(x.timestamp)));
+  const sheet = el("td", "px-3 py-2 text-xs text-slate-600 max-w-[200px] truncate", x.sheet ?? "run"); sheet.title = x.sheet || "";
+  tr.append(sheet, el("td", "px-2 py-2 text-right font-mono text-xs", x.step_no ?? ""));
+  const desc = el("td", "px-3 py-2");
+  if (x.process_step) desc.append(el("div", "font-medium text-slate-800", x.process_step));
+  if (x.message) desc.append(el("div", "text-xs text-slate-500 break-words", x.message));
+  tr.append(desc);
+  const st = el("td", "px-3 py-2"); st.append(el("span", `badge b-${x.status}`, x.status === "SCHEMA_DRIFT" ? "SCHEMA DRIFT" : x.status)); tr.append(st);
+  tr.append(el("td", "px-3 py-2 text-right font-mono text-xs text-slate-500", x.duration_ms ?? ""));
+  const proof = el("td", "px-3 py-1.5 text-center");
+  const shot = safeShot(x.screenshot_url);
+  if (shot) {
+    const b = el("button", "inline-block rounded border border-slate-200 hover:border-sky-500 overflow-hidden");
+    b.setAttribute("aria-label", `Open proof screenshot for ${x.sheet} step ${x.step_no}`);
+    const img = el("img", "h-10 w-16 object-cover object-top"); img.loading = "lazy"; img.src = shot; img.alt = "";
+    b.append(img); b.addEventListener("click", () => openLightbox(x, shot)); proof.append(b);
+  }
+  const capture = safeShot(x.page_capture_url);
+  if (capture) {
+    const a = el("a", "block mt-1 text-[11px] text-sky-700 hover:underline", "page capture");
+    a.href = capture; a.target = "_blank"; a.rel = "noopener";
+    a.title = "What the page contained when this step failed (controls, roles, labels)";
+    proof.append(a);
+  }
+  tr.append(proof);
+}
+function renderLog() {
+  const body = $("logBody"); body.replaceChildren();
+  for (const x of S.entries) { x.row = null; if (matches(x)) body.append(rowFor(x)); }
+  updateEmpty(); scrollLog();
+}
+function updateEmpty() {
+  const empty = $("logEmpty"), has = $("logBody").children.length > 0;
+  empty.textContent = S.run ? (S.entries.length ? "No events match this filter." : "Waiting for events…")
+                            : "No run selected. Start a run or pick one from the history.";
+  empty.classList.toggle("hidden", has);
+}
+function scrollLog() { if ($("autoScroll").checked) { const w = $("logwrap"); w.scrollTop = w.scrollHeight; } }
+function renderKpis() {
+  let passed = 0, failed = 0, info = 0, running = 0;
+  for (const x of S.byStep.values()) {
+    if (x.status === "PASSED") passed++; else if (x.status === "FAILED" || x.status === "SCHEMA_DRIFT") failed++;
+    else if (x.status === "INFO") info++; else if (x.status === "RUNNING") running++;
+  }
+  const drift = new Set(S.entries.filter((x) => x.status === "SCHEMA_DRIFT").map((x) => x.key ?? x.seq)).size;
+  const planned = S.run?.request?.planned_steps ?? 0;
+  const pending = Math.max(planned - passed - failed - info, 0);
+  $("kPassed").textContent = passed; $("kFailed").textContent = failed; $("kDrift").textContent = drift;
+  const ended = FINAL.has(S.run?.status);
+  $("kPendingLbl").textContent = ended ? "Not run" : "Pending";
+  $("kPending").textContent = pending;
+  $("kInfo").textContent = info ? `${info} info / not automatable` : (running ? `${running} running` : "");
+  const rate = passed + failed ? Math.round((passed / (passed + failed)) * 1000) / 10 : null;
+  $("kRate").textContent = rate === null ? "—" : `${rate}%`;
+  $("kBar").style.width = `${rate ?? 0}%`;
+  const counts = { all: S.entries.length, FAILED: S.entries.filter((x) => x.status === "FAILED").length, SCHEMA_DRIFT: drift };
+  document.querySelectorAll("[data-count]").forEach((n) => { n.textContent = counts[n.dataset.count] ? `(${counts[n.dataset.count]})` : ""; });
+}
+
+/* ------------------------------------------------------------ lightbox */
+function openLightbox(x, url) {
+  $("lbTitle").textContent = `${x.sheet} · step ${x.step_no} · ${x.status}${x.process_step ? " — " + x.process_step : ""}`;
+  $("lbImg").src = url; $("lbImg").alt = `Proof screenshot: ${x.sheet} step ${x.step_no}`;
+  $("lbOpen").href = url;
+  $("lightbox").classList.remove("hidden"); $("lbClose").focus();
+}
+function closeLightbox() { $("lightbox").classList.add("hidden"); $("lbImg").removeAttribute("src"); }
+
+/* ------------------------------------------------------------ wiring */
+function wire() {
+  $("profileSel").addEventListener("change", (e) => applyProfile(e.target.value));
+  $("saveProfileBtn").addEventListener("click", saveProfile);
+  $("templateSel").addEventListener("change", (e) => selectTemplate(e.target.value).catch((err) => toast(err.message)));
+  $("fileInput").addEventListener("change", (e) => { uploadFile(e.target.files[0]); e.target.value = ""; });
+  const dz = $("dropzone");
+  ["dragenter", "dragover"].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); dz.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach((t) => dz.addEventListener(t, (e) => { e.preventDefault(); dz.classList.remove("drag"); }));
+  dz.addEventListener("drop", (e) => uploadFile(e.dataTransfer.files[0]));
+  $("selAll").addEventListener("click", () => { document.querySelectorAll(".sheet-cb").forEach((c) => (c.checked = true)); updateSheetTotal(); });
+  $("selNone").addEventListener("click", () => { document.querySelectorAll(".sheet-cb").forEach((c) => (c.checked = false)); updateSheetTotal(); });
+  $("startBtn").addEventListener("click", startRun);
+  $("abortBtn").addEventListener("click", abortRun);
+  $("history").addEventListener("change", (e) => attachRun(e.target.value));
+  document.querySelectorAll(".pill").forEach((p) => p.addEventListener("click", () => {
+    S.filter = p.dataset.filter;
+    document.querySelectorAll(".pill").forEach((q) => q.setAttribute("aria-pressed", String(q === p)));
+    renderLog();
+  }));
+  $("logwrap").addEventListener("wheel", (e) => { if (e.deltaY < 0) $("autoScroll").checked = false; }, { passive: true });
+  $("lbClose").addEventListener("click", closeLightbox);
+  $("lightbox").addEventListener("click", (e) => { if (e.target === $("lightbox")) closeLightbox(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+  ["targetUrl", "profileSel"].forEach((id) => $(id).addEventListener("change", () => {
+    try { localStorage.setItem("sentinel." + id, $(id).value); } catch {}   // non-secret preferences only
+  }));
+}
+async function init() {
+  wire();
+  try {
+    const h = await api("/api/health");
+    S.mode = h.runner_mode;
+    $("modeBadge").textContent = `RUNNER_MODE=${h.runner_mode}`;
+    if (S.mode === "server") $("credHint").textContent = "Server mode: runs execute on a remote agent. Leave credentials blank to use the agent's own .env; anything typed here is handed to the agent in memory only.";
+    await Promise.all([loadTemplates(), loadProfiles(), loadHistory()]);
+    const lastProfile = localStorage.getItem("sentinel.profileSel");
+    if (lastProfile && S.profiles.some((p) => p.profile_id === lastProfile)) { $("profileSel").value = lastProfile; applyProfile(lastProfile); }
+    const lastUrl = localStorage.getItem("sentinel.targetUrl");
+    if (lastUrl) $("targetUrl").value = lastUrl;
+    const linked = new URLSearchParams(location.search).get("run");   // opened from the Run history page
+    if (linked && /^[\w-]{1,80}$/.test(linked)) { $("history").value = linked; await attachRun(linked); }
+  } catch (e) { toast(`Cannot reach the Sentinel API: ${e.message}`); }
+  renderKpis();
+}
+init();
+</script>
+</body>
+</html>

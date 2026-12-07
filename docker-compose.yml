@@ -1,0 +1,41 @@
+# Project Sentinel - Docker Compose
+#
+#   Setups 1/2/4/5 (dashboard + local Playwright):  docker compose up -d
+#   Setup 3, cloud side (RUNNER_MODE=server in .env): docker compose up -d
+#   Setup 3, customer LAN agent:                      docker compose --profile agent up -d sentinel-agent
+#
+# Settings and secrets come from .env (copy .env.example). ./artifacts and ./config persist on
+# the host; on first start empty folders are seeded with the defaults baked into the image.
+# The container runs as uid 1000: `sudo chown -R 1000:1000 artifacts config` if needed.
+
+x-sentinel: &sentinel
+  image: itsm-sentinel:latest
+  build: .
+  env_file: .env
+  init: true
+  shm_size: "1gb"            # Chromium needs more than Docker's 64 MB default /dev/shm
+  restart: unless-stopped
+  volumes:
+    - ./artifacts:/app/artifacts
+    - ./config:/app/config
+
+services:
+  sentinel:
+    <<: *sentinel
+    container_name: itsm-sentinel
+    ports:
+      - "${SENTINEL_PUBLISH:-8000}:8000"
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+    # RUNNER_MODE (local | server) is read from .env
+
+  sentinel-agent:
+    <<: *sentinel
+    container_name: itsm-sentinel-agent
+    profiles: ["agent"]       # only started with --profile agent
+    environment:
+      RUNNER_MODE: agent      # needs AGENT_SERVER_URL + AGENT_TOKEN (+ IVANTI_* creds) in .env
+    volumes:
+      - ./artifacts-agent:/app/artifacts
+      - ./config:/app/config

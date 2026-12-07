@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run history · Project Sentinel · Service IT+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<script src="/vendor/tailwind.js"></script>
+<script>window.tailwind || document.write('<script src="https://cdn.tailwindcss.com/3.4.17"><\/script>');</script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ["Poppins", "Arial", "sans-serif"] },
+    colors: {
+      sit: { orange: "#f16a21", blue: "#2d307a", amber: "#f79021", border: "#e1e3e8" },
+      slate: { 50: "#f4f5f7", 100: "#eceef2", 200: "#e1e3e8", 300: "#cdd0d8", 400: "#7c7d7c",
+               500: "#686a73", 600: "#555869", 700: "#3f4277", 800: "#2b2e5c", 900: "#2d307a", 950: "#1d1f52" },
+    } } } };
+</script>
+<style>
+  body { font-family: 'Poppins', Arial, sans-serif; background: #f4f5f7; }
+  .sit-gradient-bar { height: 4px; background: linear-gradient(135deg, #b9b6dd 0%, #2d307a 42%, #f16a21 78%, #f79021 100%); }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; border-radius:9999px; padding:.125rem .55rem;
+           font-size:.7rem; font-weight:600; white-space:nowrap; }
+  .s-COMPLETED { background:#dcfce7; color:#15803d; } .s-FAILED { background:#fee2e2; color:#b91c1c; }
+  .s-ABORTED { background:#f4f5f7; color:#686a73; border:1px dashed #979897; }
+  .s-RUNNING, .s-PENDING { background:rgba(241,106,33,.10); color:#b94d12; }
+  .field { border:1px solid #e1e3e8; border-radius:.5rem; padding:.4rem .6rem; font-size:.85rem; background:#fff; }
+  .field:focus { outline:none; border-color:#f16a21; box-shadow:0 0 0 3px rgba(241,106,33,.10); }
+  .lbl { display:block; font-size:.72rem; font-weight:600; color:#2d307a; margin-bottom:.25rem;
+         text-transform:uppercase; letter-spacing:.04em; }
+  .tab { padding:.4rem .9rem; border-radius:.5rem .5rem 0 0; font-weight:600; font-size:.8rem; color:#cdd0d8; }
+  .tab[aria-current="page"] { background:#f4f5f7; color:#2d307a; }
+  .tab:not([aria-current="page"]):hover { color:#fff; }
+  th { font-size:.7rem; text-transform:uppercase; letter-spacing:.04em; color:#2d307a; font-weight:600; }
+</style>
+</head>
+<body class="h-full text-slate-800 antialiased">
+<header class="bg-slate-900 text-white">
+  <div class="max-w-[1600px] mx-auto px-5 pt-3 flex flex-wrap items-end gap-x-6 gap-y-2">
+    <div class="flex items-center gap-2 pb-3">
+      <svg class="w-7 h-7 text-sit-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+      <div>
+        <h1 class="text-base font-semibold leading-tight">Project Sentinel</h1>
+        <p class="text-[11px] text-slate-300 leading-tight">Ivanti Neurons for ITSM · automated UAT runner</p>
+      </div>
+      <span class="hidden sm:inline-block h-8 w-px bg-white/20 mx-1" aria-hidden="true"></span>
+      <span class="hidden sm:inline text-sm font-semibold">Service&nbsp;IT<span class="text-sit-orange">+</span></span>
+    </div>
+    <nav class="flex gap-1" aria-label="Pages">
+      <a class="tab" href="/">Dashboard</a>
+      <a class="tab" href="/history" aria-current="page">Run history</a>
+    </nav>
+  </div>
+</header>
+<div class="sit-gradient-bar" aria-hidden="true"></div>
+
+<main class="max-w-[1600px] mx-auto px-5 py-5 grid gap-5 lg:grid-cols-[1fr_340px]">
+  <section class="bg-white rounded-xl border border-sit-border shadow-sm min-w-0">
+    <div class="px-4 py-3 border-b border-sit-border flex flex-wrap items-center gap-3">
+      <h2 class="font-semibold text-sit-blue">Previous runs</h2>
+      <span id="summary" class="text-xs text-slate-500">loading…</span>
+      <div class="ml-auto flex flex-wrap items-center gap-2 text-sm">
+        <input id="search" class="field w-56" placeholder="Filter by id, target, profile…" aria-label="Filter runs">
+        <select id="statusFilter" class="field" aria-label="Status filter">
+          <option value="">All statuses</option><option>COMPLETED</option><option>FAILED</option>
+          <option>ABORTED</option><option>RUNNING</option><option>PENDING</option>
+        </select>
+        <button id="refreshBtn" class="rounded-md border border-sit-border px-3 py-1.5 hover:bg-slate-50">Refresh</button>
+        <button id="deleteSelBtn" disabled
+                class="rounded-md bg-rose-600 hover:bg-rose-700 text-white font-semibold px-3 py-1.5 disabled:opacity-40">
+          Delete selected (<span id="selCount">0</span>)</button>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-slate-50 text-left">
+          <tr>
+            <th class="px-3 py-2 w-8"><input type="checkbox" id="selAll" aria-label="Select all deletable runs"></th>
+            <th class="px-3 py-2">Run</th><th class="px-3 py-2">Started</th><th class="px-3 py-2">Duration</th>
+            <th class="px-3 py-2">Target · profile</th><th class="px-3 py-2">Sheets</th>
+            <th class="px-3 py-2">Status</th><th class="px-3 py-2 text-right">Pass / Fail</th>
+            <th class="px-3 py-2 text-right">Proofs</th><th class="px-3 py-2 text-right">Disk</th>
+            <th class="px-3 py-2 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rows" class="divide-y divide-sit-border"></tbody>
+      </table>
+      <p id="empty" class="hidden px-4 py-10 text-center text-slate-500 text-sm">No runs match.</p>
+    </div>
+  </section>
+
+  <aside class="space-y-5">
+    <section class="bg-white rounded-xl border border-sit-border shadow-sm p-4">
+      <h2 class="font-semibold text-sit-blue mb-1">Clean up</h2>
+      <p class="text-xs text-slate-500 mb-3">Removes finished runs: their log, proof screenshots and UAT report.
+        Running or queued runs are never touched. Ivanti records are not affected.</p>
+      <div class="space-y-3 text-sm">
+        <label class="block"><span class="lbl">Older than (days)</span>
+          <input id="olderThan" type="number" min="0" step="1" class="field w-full" placeholder="e.g. 7"></label>
+        <label class="block"><span class="lbl">Keep the newest</span>
+          <input id="keepLast" type="number" min="0" step="1" class="field w-full" placeholder="e.g. 10 runs"></label>
+        <fieldset><legend class="lbl">Only with status</legend>
+          <div class="flex flex-wrap gap-3">
+            <label><input type="checkbox" class="st" value="COMPLETED"> Completed</label>
+            <label><input type="checkbox" class="st" value="FAILED"> Failed</label>
+            <label><input type="checkbox" class="st" value="ABORTED"> Aborted</label>
+          </div></fieldset>
+        <label class="flex items-center gap-2"><input type="checkbox" id="allFinished">
+          Every finished run (ignore filters above)</label>
+        <label class="flex items-center gap-2"><input type="checkbox" id="orphans" checked>
+          Also remove leftover files with no run record</label>
+        <button id="previewBtn" class="w-full rounded-md border border-sit-blue text-sit-blue font-semibold py-2 hover:bg-slate-50">
+          Preview cleanup</button>
+        <div id="preview" class="hidden rounded-lg bg-slate-50 border border-sit-border p-3 text-xs space-y-2"></div>
+        <button id="cleanBtn" disabled
+                class="w-full rounded-md bg-sit-orange hover:bg-sit-amber text-white font-semibold py-2 disabled:opacity-40">
+          Delete what the preview lists</button>
+      </div>
+    </section>
+    <section class="bg-white rounded-xl border border-sit-border shadow-sm p-4 text-xs text-slate-600 space-y-1">
+      <h2 class="font-semibold text-sit-blue text-sm mb-1">Storage</h2>
+      <p>Runs listed: <b id="stRuns">—</b></p>
+      <p>Disk used by their proofs and reports: <b id="stBytes">—</b></p>
+    </section>
+  </aside>
+</main>
+
+<dialog id="confirm" class="rounded-xl p-0 shadow-xl backdrop:bg-slate-950/50 max-w-md w-full">
+  <form method="dialog" class="p-5 space-y-3">
+    <h3 class="font-semibold text-sit-blue" id="cfTitle">Delete?</h3>
+    <p class="text-sm text-slate-600" id="cfBody"></p>
+    <p class="text-xs text-rose-700 font-medium">This cannot be undone.</p>
+    <div class="flex justify-end gap-2 pt-2">
+      <button value="cancel" class="rounded-md border border-sit-border px-3 py-1.5 text-sm">Cancel</button>
+      <button value="ok" id="cfOk" class="rounded-md bg-rose-600 hover:bg-rose-700 text-white font-semibold px-3 py-1.5 text-sm">Delete</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" class="hidden"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const H = { runs: [], selected: new Set(), plan: null };
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined && text !== null) n.textContent = String(text);
+  return n;
+}
+function toast(msg, kind = "error") {
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "fixed bottom-4 right-4 z-50 max-w-md rounded-lg px-4 py-3 text-sm shadow-lg " +
+    (kind === "error" ? "bg-rose-600 text-white" : "bg-slate-900 text-white");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add("hidden"), 6000);
+}
+async function api(path, opts = {}) {
+  const init = { ...opts, headers: { ...(opts.headers || {}) } };
+  if (opts.json !== undefined) { init.body = JSON.stringify(opts.json); init.headers["Content-Type"] = "application/json"; delete init.json; }
+  const r = await fetch(path, init);
+  const body = r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) {
+    const d = body && body.detail !== undefined ? body.detail : body;
+    throw new Error(typeof d === "string" ? d : (d && d.message) || JSON.stringify(d));
+  }
+  return body;
+}
+const bytes = (n) => { n = n || 0; const u = ["B", "KB", "MB", "GB"]; let i = 0;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; } return `${n.toFixed(i ? 1 : 0)} ${u[i]}`; };
+const when = (ts) => { if (!ts) return "—"; const d = new Date(ts); return isNaN(d) ? ts : d.toLocaleString([], { hour12: false }); };
+const hostOf = (u) => { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).host; } catch { return u || ""; } };
+function duration(r) {
+  if (!r.started_at || !r.finished_at) return r.started_at ? "running" : "—";
+  const s = Math.max(0, (new Date(r.finished_at) - new Date(r.started_at)) / 1000);
+  return s < 60 ? `${Math.round(s)}s` : `${Math.floor(s / 60)}m ${Math.round(s % 60)}s`;
+}
+function confirmDialog(title, body, okText = "Delete") {
+  $("cfTitle").textContent = title; $("cfBody").textContent = body; $("cfOk").textContent = okText;
+  const d = $("confirm");
+  return new Promise((resolve) => { d.onclose = () => resolve(d.returnValue === "ok"); d.returnValue = ""; d.showModal(); });
+}
+
+/* ------------------------------------------------------------ table */
+async function load() {
+  const data = await api("/api/history?limit=5000");
+  H.runs = data.runs;
+  for (const id of [...H.selected]) if (!H.runs.some((r) => r.id === id && r.deletable)) H.selected.delete(id);
+  $("stRuns").textContent = H.runs.length;
+  $("stBytes").textContent = bytes(data.total_bytes);
+  render();
+}
+function visible() {
+  const q = $("search").value.trim().toLowerCase(), st = $("statusFilter").value;
+  return H.runs.filter((r) => (!st || r.status === st) &&
+    (!q || [r.id, r.target_url, r.profile_id, ...(r.request?.sheets || [])].join(" ").toLowerCase().includes(q)));
+}
+function render() {
+  const rows = visible();
+  const body = $("rows");
+  body.replaceChildren();
+  for (const r of rows) {
+    const tr = el("tr", "hover:bg-slate-50");
+    const cb = el("input"); cb.type = "checkbox"; cb.className = "rowcb"; cb.disabled = !r.deletable;
+    cb.checked = H.selected.has(r.id); cb.setAttribute("aria-label", `Select ${r.id}`);
+    cb.addEventListener("change", () => { cb.checked ? H.selected.add(r.id) : H.selected.delete(r.id); syncSel(); });
+    const td = (child, cls = "") => { const c = el("td", "px-3 py-2 align-top " + cls); c.append(child); tr.append(c); return c; };
+    td(cb);
+    const id = el("a", "font-mono text-xs text-sit-blue hover:underline", r.id); id.href = `/?run=${encodeURIComponent(r.id)}`;
+    td(id);
+    td(el("span", "whitespace-nowrap text-xs", when(r.created_at)));
+    td(el("span", "text-xs", duration(r)));
+    const tgt = el("div", "text-xs"); tgt.append(el("div", "font-medium", hostOf(r.target_url)),
+      el("div", "text-slate-500", r.profile_id || "no profile"));
+    td(tgt);
+    const sheets = r.request?.sheets || [];
+    const sh = el("span", "text-xs", sheets.length ? `${sheets.length} sheet${sheets.length > 1 ? "s" : ""}` : "—");
+    sh.title = sheets.join("\n"); td(sh);
+    const st = el("span", `badge s-${r.status}`, r.status); if (r.error) st.title = r.error; td(st);
+    const t = r.totals || {};
+    const pf = el("span", "text-xs whitespace-nowrap");
+    pf.append(el("span", "text-green-700 font-semibold", t.passed || 0), " / ", el("span", "text-rose-700 font-semibold", t.failed || 0));
+    td(pf, "text-right");
+    td(el("span", "text-xs", r.screenshot_count), "text-right");
+    td(el("span", "text-xs whitespace-nowrap", bytes(r.disk_bytes)), "text-right");
+    const act = el("div", "flex justify-end gap-2 whitespace-nowrap text-xs");
+    const open = el("a", "rounded border border-sit-border px-2 py-1 hover:bg-slate-50", "Open"); open.href = id.href;
+    act.append(open);
+    if (r.report_ready) { const dl = el("a", "rounded border border-sit-border px-2 py-1 hover:bg-slate-50", "Report"); dl.href = `/api/runs/${encodeURIComponent(r.id)}/export`; act.append(dl); }
+    const del = el("button", "rounded bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 hover:bg-rose-100 disabled:opacity-40", "Delete");
+    del.disabled = !r.deletable; if (!r.deletable) del.title = "Stop the run before deleting it";
+    del.addEventListener("click", () => deleteRuns([r.id]));
+    act.append(del); td(act);
+    body.append(tr);
+  }
+  $("empty").classList.toggle("hidden", rows.length > 0);
+  const fin = H.runs.filter((r) => r.deletable).length;
+  $("summary").textContent = `${rows.length} of ${H.runs.length} runs · ${fin} finished`;
+  syncSel();
+}
+function syncSel() {
+  $("selCount").textContent = H.selected.size;
+  $("deleteSelBtn").disabled = H.selected.size === 0;
+  const boxes = [...document.querySelectorAll(".rowcb:not(:disabled)")];
+  $("selAll").checked = boxes.length > 0 && boxes.every((b) => b.checked);
+}
+async function deleteRuns(ids) {
+  const what = ids.length === 1 ? `run ${ids[0]}` : `${ids.length} runs`;
+  const size = H.runs.filter((r) => ids.includes(r.id)).reduce((a, r) => a + (r.disk_bytes || 0), 0);
+  if (!await confirmDialog(`Delete ${what}?`, `Removes the run log, proof screenshots and UAT report (${bytes(size)}).`)) return;
+  let ok = 0;
+  for (const id of ids) {
+    try { await api(`/api/runs/${encodeURIComponent(id)}`, { method: "DELETE" }); ok++; H.selected.delete(id); }
+    catch (e) { toast(`${id}: ${e.message}`); }
+  }
+  if (ok) toast(`Deleted ${ok} run${ok > 1 ? "s" : ""}`, "info");
+  await load();
+}
+
+/* ------------------------------------------------------------ cleanup */
+function cleanupBody(dryRun) {
+  const num = (id) => $(id).value === "" ? null : Number($(id).value);
+  const statuses = [...document.querySelectorAll(".st:checked")].map((c) => c.value);
+  if ($("allFinished").checked) return { all_finished: true, orphans: $("orphans").checked, dry_run: dryRun };
+  return { older_than_days: num("olderThan"), keep_last: num("keepLast"), statuses: statuses.length ? statuses : null,
+           all_finished: $("allFinished").checked, orphans: $("orphans").checked, dry_run: dryRun };
+}
+async function preview() {
+  H.plan = null; $("cleanBtn").disabled = true;
+  const box = $("preview");
+  try {
+    const p = await api("/api/runs/cleanup", { method: "POST", json: cleanupBody(true) });
+    H.plan = p;
+    box.replaceChildren();
+    const n = p.run_ids.length + p.orphan_dirs.length + p.orphan_reports.length;
+    box.append(el("p", "font-semibold text-sit-blue",
+      `${p.run_ids.length} run${p.run_ids.length === 1 ? "" : "s"} · ${p.orphan_dirs.length + p.orphan_reports.length} leftover item(s) · ${bytes(p.bytes)}`));
+    const list = el("ul", "max-h-48 overflow-auto font-mono space-y-0.5");
+    for (const id of p.run_ids) list.append(el("li", "", id));
+    for (const d of p.orphan_dirs) list.append(el("li", "text-slate-500", `screenshots/${d}/ (no run)`));
+    for (const f of p.orphan_reports) list.append(el("li", "text-slate-500", `reports/${f} (no run)`));
+    if (n) box.append(list); else box.append(el("p", "", "Nothing to clean up."));
+    $("cleanBtn").disabled = n === 0;
+  } catch (e) { box.replaceChildren(el("p", "text-rose-700", e.message)); }
+  box.classList.remove("hidden");
+}
+async function runCleanup() {
+  const p = H.plan; if (!p) return;
+  if (!await confirmDialog("Run cleanup?", `Deletes ${p.run_ids.length} run(s) and ${p.orphan_dirs.length + p.orphan_reports.length} leftover item(s), freeing about ${bytes(p.bytes)}.`)) return;
+  try {
+    const r = await api("/api/runs/cleanup", { method: "POST", json: { ...cleanupBody(false),
+      run_ids: p.run_ids, orphan_dirs: p.orphan_dirs, orphan_reports: p.orphan_reports } });
+    toast(`Cleanup done: ${r.deleted_runs.length} run(s) deleted, ${bytes(r.bytes)} freed`, "info");
+  } catch (e) { toast(`Cleanup failed: ${e.message}`); }
+  H.plan = null; $("cleanBtn").disabled = true; $("preview").classList.add("hidden");
+  await load();
+}
+
+/* ------------------------------------------------------------ wiring */
+$("search").addEventListener("input", render);
+$("statusFilter").addEventListener("change", render);
+$("refreshBtn").addEventListener("click", () => load().catch((e) => toast(e.message)));
+$("deleteSelBtn").addEventListener("click", () => deleteRuns([...H.selected]));
+$("selAll").addEventListener("change", (e) => {
+  document.querySelectorAll(".rowcb:not(:disabled)").forEach((b) => {
+    const id = b.getAttribute("aria-label").slice(7); b.checked = e.target.checked;
+    e.target.checked ? H.selected.add(id) : H.selected.delete(id);
+  });
+  syncSel();
+});
+$("previewBtn").addEventListener("click", preview);
+$("cleanBtn").addEventListener("click", runCleanup);
+["olderThan", "keepLast", "allFinished", "orphans"].forEach((id) => $(id).addEventListener("input", () => { H.plan = null; $("cleanBtn").disabled = true; }));
+document.querySelectorAll(".st").forEach((c) => c.addEventListener("change", () => { H.plan = null; $("cleanBtn").disabled = true; }));
+load().catch((e) => toast(`Cannot reach the Sentinel API: ${e.message}`));
+</script>
+</body>
+</html>

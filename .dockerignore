@@ -1,0 +1,32 @@
+# Secrets and local state never go into the image
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+
+# Dev / build noise
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.claude/
+.git/
+.vscode/
+*.tar
+
+# Runtime outputs (mounted as volumes instead); only preset templates are baked in
+artifacts/*
+!artifacts/templates/
+
+# Reference material not needed at runtime
+rosetta.zip
+rosetta/
+itsm-sentinel-rosetta-ready/
+docs/
+tests/
+*.md
+!README.md
+/*.xlsx

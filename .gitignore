@@ -1,0 +1,40 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+rosetta.zip
+rosetta/
+
+# --- Python / tooling ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.vscode/
+.idea/
+.claude/settings.local.json
+.claude/launch.json
+
+# --- Runtime outputs (contain ticket data from the tested instance) ---
+artifacts/*
+!artifacts/templates/
+!artifacts/reports/
+!artifacts/screenshots/
+!artifacts/schema_snapshots/
+artifacts/reports/*
+artifacts/screenshots/*
+artifacts/schema_snapshots/*
+!artifacts/**/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+
+# --- Build outputs ---
+*.tar
+*.tar.sha256
+bundle/
+app/web/vendor/tailwind.js
+
+# --- Working copy of the preset workbook (the tracked one is in artifacts/templates/) ---
+/*.xlsx
